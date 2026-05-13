@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bingkai</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23FCDC4D%22/></svg>">
+<style>
+@font-face {
+  font-family: 'Merchant Copy';
+  src: url('Merchant Copy Doublesize.ttf') format('truetype');
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Merchant Copy', 'Courier New', monospace;
+  color: #000;
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+.background-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+  filter: blur(12px);
+  transition: filter 2s ease, opacity 0.8s ease;
+  opacity: 1;
+}
+
+.background-layer.bg1 {
+  background-image: url('background1.png');
+}
+
+.background-layer.bg2 {
+  background-image: url('background2.png');
+}
+
+.background-layer.fading {
+  opacity: 0;
+}
+
+.background-layer.revealed {
+  filter: blur(0);
+}
+
+.page-wrapper {
+  position: relative;
+  z-index: 2;
+  padding: 45px 0 45px 50px;
+  min-height: 100vh;
+  filter: blur(12px);
+  transition: filter 2s ease;
+}
+
+.page-wrapper.revealed {
+  filter: blur(0);
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  background: white;
+  padding: 20px 22px 18px;
+  width: 320px;
+  font-size: 11px;
+  line-height: 1.4;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+}
+
+.card-header {
+  text-align: center;
+  padding: 25px 0 25px;
+}
+
+/* Logo rotation container */
+.logo-stack {
+  position: relative;
+  width: 240px;
+  height: 80px;
+  margin: 0 auto;
+}
+
+.logo-stack .logo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+
+.logo-stack .logo.active {
+  opacity: 1;
+}
+
+.logo-stack .logo.logo-large {
+  transform: scale(1.2);
+}
+
+.rule-heavy,
+.rule-dashed {
+  white-space: nowrap;
+  overflow: hidden;
+  display: block;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.rule-heavy {
+  padding: 2px 0;
+}
+
+.rule-dashed {
+  padding: 1px 0;
+}
+
+.section-header {
+  padding: 6px 0;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  color: #000;
+}
+
+.section-header .section-arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+  transform-origin: center;
+}
+
+.section.open .section-arrow {
+  transform: rotate(-90deg);
+}
+
+.section-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease;
+  padding-left: 14px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.section.open .section-body {
+  max-height: 200px;
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
+.about-teaser {
+  margin-bottom: 8px;
+}
+
+.read-more-link {
+  display: inline-block;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-top: 4px;
+  color: #000;
+  transition: color 0.2s ease;
+}
+
+.read-more-link:hover {
+  color: #3d6b35;
+}
+
+.carousel-arrows {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px;
+  font-size: 18px;
+}
+
+.carousel-arrows a {
+  color: #000;
+  text-decoration: none;
+  padding: 0 5px;
+  cursor: pointer;
+  display: inline-block;
+  line-height: 1;
+}
+
+@keyframes nudgeRight {
+  0% { transform: translateX(0); }
+  10% { transform: translateX(8px); }
+  20%, 100% { transform: translateX(0); }
+}
+
+@keyframes nudgeLeft {
+  0% { transform: translateX(0); }
+  10% { transform: translateX(-8px); }
+  20%, 100% { transform: translateX(0); }
+}
+
+.arrow-right {
+  animation: nudgeRight 4s ease-in-out infinite;
+}
+
+.arrow-left {
+  animation: nudgeLeft 4s ease-in-out infinite;
+  animation-delay: 2s;
+}
+
+.sub-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  color: #000;
+}
+
+.sub-item-toggle {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.sub-item-header:hover .sub-item-toggle {
+  opacity: 1;
+}
+
+.sub-item.open .sub-item-toggle {
+  opacity: 1;
+}
+
+.sub-item-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  padding-left: 14px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.sub-item.open .sub-item-body {
+  max-height: 400px;
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
+.events-teaser,
+.talents-teaser,
+.food-teaser,
+.rsvp-teaser,
+.popup-teaser {
+  margin-bottom: 8px;
+}
+
+.card-footer {
+  padding-top: 120px;
+}
+
+.signature {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  letter-spacing: 0;
+}
+
+.follow-us {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  padding-top: 30px;
+  letter-spacing: 1px;
+}
+
+.follow-us .handle {
+  padding-top: 10px;
+}
+
+.follow-us .thanks {
+  padding-top: 14px;
+}
+
+#intro {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+}
+
+#door {
+  width: 100vw;
+  height: 100vh;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+#door.grabbing {
+  cursor: grabbing;
+}
+
+#door img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  filter: brightness(0);
+  transition: filter 0.4s ease;
+}
+
+#door.grabbing img {
+  filter: brightness(0) invert(35%) sepia(75%) saturate(450%) hue-rotate(75deg) brightness(85%) contrast(90%);
+}
+
+#cursor-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  font-family: 'Merchant Copy', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 1px;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  white-space: nowrap;
+  transform: translate(10px, 10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#cursor-tooltip.visible {
+  opacity: 1;
+}
+
+#cursor-tooltip .tooltip-text {
+  display: inline-block;
+  transition: opacity 0.4s ease;
+}
+
+/* Modal styles (shared by ABOUT, CREATIVE EVENTS, FOOD, TALENTS, RSVP, POP UP) */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 5000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.visible {
+  display: flex;
+}
+
+.modal .modal-background {
+  position: fixed;
+  top: -40px;
+  left: -40px;
+  width: calc(100vw + 80px);
+  height: calc(100vh + 80px);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(12px);
+  z-index: 1;
+}
+
+.modal .modal-background.bg1 {
+  background-image: url('background1.png');
+}
+
+.modal .modal-background.bg2 {
+  background-image: url('background2.png');
+}
+
+.modal .modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(255, 255, 255, 0.2);
+  z-index: 2;
+  cursor: pointer;
+}
+
+.modal .modal-card {
+  position: relative;
+  z-index: 3;
+  background: white;
+  padding: 20px 22px 18px;
+  width: 320px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.4;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+  animation: modalAppear 0.5s ease;
+}
+
+@keyframes modalAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: 'Merchant Copy', 'Courier New', monospace;
+  color: #000;
+  padding: 4px 8px;
+  z-index: 4;
+}
+
+.modal-close:hover {
+  opacity: 0.6;
+}
+
+.modal-about-text {
+  padding: 6px 0 18px;
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.5px;
+}
+
+.modal-about-text p {
+  margin-bottom: 12px;
+}
+
+.modal-about-text p:last-child {
+  margin-bottom: 0;
+}
+
+.modal-about-text a {
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.2s ease;
+}
+
+.modal-about-text a:hover {
+  color: #3d6b35;
+}
+
+.modal-section-title {
+  text-align: center;
+  padding: 8px 0;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* Pop-up locations list styles */
+.popup-list {
+  padding: 12px 0 18px;
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.5px;
+}
+
+.popup-list-section-title {
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 14px;
+  margin-bottom: 8px;
+}
+
+.popup-list-section-title:first-child {
+  margin-top: 0;
+}
+
+.popup-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 3px 0;
+  gap: 10px;
+}
+
+.popup-entry .location {
+  flex: 1;
+}
+
+.popup-entry .date {
+  text-align: right;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<div class="background-layer bg1"></div>
+
+<div class="page-wrapper">
+  <div class="card">
+    <div class="card-header">
+      <div class="logo-stack">
+        <img class="logo active" src="bingkai-logo-1.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-2.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-4.png" alt="Bingkai" />
+      </div>
+    </div>
+
+    <div class="rule-heavy">==================================================</div>
+
+    <div class="section">
+      <div class="section-header"><span class="section-arrow">&lt;</span> ABOUT</div>
+      <div class="section-body">
+        <div class="about-teaser">BINGKAI is a travelling Indonesian pop-up creating intimate dining experiences around the world.</div>
+        <span class="read-more-link" data-modal="about-modal">READ THE FULL STORY</span>
+      </div>
+    </div>
+
+    <div class="rule-dashed">--------------------------------------------------</div>
+
+    <div class="carousel-arrows">
+      <a href="#" class="arrow-left">&lt;</a>
+      <a href="#" class="arrow-right">&gt;</a>
+    </div>
+
+    <div class="rule-dashed">--------------------------------------------------</div>
+
+    <div class="sub-item">
+      <div class="sub-item-header">
+        <span>* POP UP</span>
+        <span class="sub-item-toggle">+</span>
+      </div>
+      <div class="sub-item-body">
+        <div class="popup-teaser">A growing list of where Bingkai has gathered, and where it lands next.</div>
+        <span class="read-more-link" data-modal="popup-modal">SEE THE LOCATIONS</span>
+      </div>
+    </div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+
+    <div class="sub-item">
+      <div class="sub-item-header">
+        <span>* CREATIVE EVENTS</span>
+        <span class="sub-item-toggle">+</span>
+      </div>
+      <div class="sub-item-body">
+        <div class="events-teaser">BINGKAI designs intimate culinary experiences for clients seeking to bring something distinctive to their gatherings, from creative concept to full event production.</div>
+        <span class="read-more-link" data-modal="events-modal">SEE HOW WE WORK</span>
+      </div>
+    </div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+
+    <div class="sub-item">
+      <div class="sub-item-header">
+        <span>* FOOD</span>
+        <span class="sub-item-toggle">+</span>
+      </div>
+      <div class="sub-item-body">
+        <div class="food-teaser">Courses drawn from the islands, reimagined for the table. Each menu is built around what is local and seasonal, wherever we land.</div>
+        <span class="read-more-link" data-modal="food-modal">SEE OUR APPROACH</span>
+      </div>
+    </div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+
+    <div class="sub-item">
+      <div class="sub-item-header">
+        <span>* TALENTS</span>
+        <span class="sub-item-toggle">+</span>
+      </div>
+      <div class="sub-item-body">
+        <div class="talents-teaser">A growing roster of Indonesian chefs, sommeliers, ceramicists, florists, designers, and artists who shape every Bingkai dinner. To enquire about availability or collaborations, reach us at <a href="mailto:hello@bingkai.world">hello@bingkai.world</a>.</div>
+        <span class="read-more-link" data-modal="talents-modal">SEE OUR COLLABORATORS</span>
+      </div>
+    </div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+
+    <div class="sub-item">
+      <div class="sub-item-header">
+        <span>* RSVP</span>
+        <span class="sub-item-toggle">+</span>
+      </div>
+      <div class="sub-item-body">
+        <div class="rsvp-teaser">The next dinner is in preparation.</div>
+        <span class="read-more-link" data-modal="rsvp-modal">JOIN THE LIST</span>
+      </div>
+    </div>
+
+    <div class="rule-heavy">==================================================</div>
+
+    <div class="card-footer">
+      <div class="signature">x________________________________________</div>
+      <div class="follow-us">
+        <div>- BINGKAI -</div>
+        <div class="handle">Follow us @bingkai_world</div>
+        <div class="thanks">THANK YOU :)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="about-modal" class="modal">
+  <div class="modal-background bg1"></div>
+  <div class="modal-overlay"></div>
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Close">x</button>
+    <div class="card-header">
+      <div class="logo-stack">
+        <img class="logo active" src="bingkai-logo-1.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-2.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-4.png" alt="Bingkai" />
+      </div>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+    <div class="modal-section-title">ABOUT</div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+    <div class="modal-about-text">
+      <p>Bingkai began as a question: how do you bring home to the table when home is far away? The word itself means "frame," and each dinner becomes a frame around a moment, a memory, a place. A new setting each season, gathered around a single table. We are here to share food, stories, and the kind of evening that lingers long after the last plate is cleared.</p>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+  </div>
+</div>
+
+<div id="popup-modal" class="modal">
+  <div class="modal-background bg1"></div>
+  <div class="modal-overlay"></div>
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Close">x</button>
+    <div class="card-header">
+      <div class="logo-stack">
+        <img class="logo active" src="bingkai-logo-1.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-2.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-4.png" alt="Bingkai" />
+      </div>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+    <div class="modal-section-title">POP-UPS</div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+    <div class="popup-list">
+      <div class="popup-list-section-title">UPCOMING</div>
+      <div class="popup-entry">
+        <span class="location">* COPENHAGEN, DENMARK</span>
+        <span class="date">June 2026</span>
+      </div>
+
+      <div class="popup-list-section-title">PAST</div>
+      <div class="popup-entry">
+        <span class="location">* NEW YORK CITY, USA</span>
+        <span class="date">February 2026</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* AMSTERDAM, NETHERLANDS</span>
+        <span class="date">October 2025</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* MARRAKECH, MOROCCO</span>
+        <span class="date">May 2025</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* LISBON, PORTUGAL</span>
+        <span class="date">March 2025</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* KYOTO, JAPAN</span>
+        <span class="date">November 2024</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* MEXICO CITY, MEXICO</span>
+        <span class="date">September 2024</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* COMO, ITALY</span>
+        <span class="date">July 2024</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* TANGIER, MOROCCO</span>
+        <span class="date">May 2024</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* OAXACA, MEXICO</span>
+        <span class="date">March 2024</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* SEOUL, SOUTH KOREA</span>
+        <span class="date">November 2023</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* CAPE TOWN, SOUTH AFRICA</span>
+        <span class="date">September 2023</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* MARFA, USA</span>
+        <span class="date">July 2023</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* PARIS, FRANCE</span>
+        <span class="date">May 2023</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* BANGKOK, THAILAND</span>
+        <span class="date">March 2023</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* TULUM, MEXICO</span>
+        <span class="date">January 2023</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* BERLIN, GERMANY</span>
+        <span class="date">November 2022</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* TOKYO, JAPAN</span>
+        <span class="date">September 2022</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* IBIZA, SPAIN</span>
+        <span class="date">July 2022</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* MELBOURNE, AUSTRALIA</span>
+        <span class="date">May 2022</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* ISTANBUL, TURKEY</span>
+        <span class="date">March 2022</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* SINGAPORE</span>
+        <span class="date">November 2021</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* BARCELONA, SPAIN</span>
+        <span class="date">September 2021</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* SYDNEY, AUSTRALIA</span>
+        <span class="date">July 2021</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* LONDON, UK</span>
+        <span class="date">April 2021</span>
+      </div>
+      <div class="popup-entry">
+        <span class="location">* JAKARTA, INDONESIA</span>
+        <span class="date">December 2020</span>
+      </div>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+  </div>
+</div>
+
+<div id="events-modal" class="modal">
+  <div class="modal-background bg1"></div>
+  <div class="modal-overlay"></div>
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Close">x</button>
+    <div class="card-header">
+      <div class="logo-stack">
+        <img class="logo active" src="bingkai-logo-1.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-2.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-4.png" alt="Bingkai" />
+      </div>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+    <div class="modal-section-title">CREATIVE EVENTS</div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+    <div class="modal-about-text">
+      <p>Drawing from Indonesian flavors and contemporary techniques, we craft tailored experiences for all kinds of occasions, including brand launches, private dinners, cultural celebrations, intimate weddings, press events, and bespoke gatherings.</p>
+      <p>Beyond the menu, we curate every detail of the guest journey, from venue selection and scenography to table design and music. Every dinner is built in collaboration with local Indonesian talent. Chefs, sommeliers, ceramicists, florists, designers, and artists who bring their craft from home to the table. Together, they turn each evening into something singular, rooted, and framed with care.</p>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+  </div>
+</div>
+
+<div id="food-modal" class="modal">
+  <div class="modal-background bg1"></div>
+  <div class="modal-overlay"></div>
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Close">x</button>
+    <div class="card-header">
+      <div class="logo-stack">
+        <img class="logo active" src="bingkai-logo-1.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-2.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-4.png" alt="Bingkai" />
+      </div>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+    <div class="modal-section-title">FOOD</div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+    <div class="modal-about-text">
+      <p>Our foods follow the spirit of place. Each course draws on Indonesia's archipelago, with ingredients sourced from the markets we find at each destination. Every menu is tailored to the pop-up, revealed only at the table.</p>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+  </div>
+</div>
+
+<div id="talents-modal" class="modal">
+  <div class="modal-background bg1"></div>
+  <div class="modal-overlay"></div>
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Close">x</button>
+    <div class="card-header">
+      <div class="logo-stack">
+        <img class="logo active" src="bingkai-logo-1.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-2.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-4.png" alt="Bingkai" />
+      </div>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+    <div class="modal-section-title">TALENTS</div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+    <div class="modal-about-text">
+      <p>A growing roster of Indonesian chefs, sommeliers, ceramicists, florists, designers, and artists who shape every Bingkai dinner.</p>
+      <p>To enquire about availability or collaborations, reach us at <a href="mailto:hello@bingkai.world">hello@bingkai.world</a>.</p>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+  </div>
+</div>
+
+<div id="rsvp-modal" class="modal">
+  <div class="modal-background bg1"></div>
+  <div class="modal-overlay"></div>
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Close">x</button>
+    <div class="card-header">
+      <div class="logo-stack">
+        <img class="logo active" src="bingkai-logo-1.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-2.png" alt="Bingkai" />
+        <img class="logo logo-large" src="bingkai-logo-4.png" alt="Bingkai" />
+      </div>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+    <div class="modal-section-title">RSVP</div>
+    <div class="rule-dashed">--------------------------------------------------</div>
+    <div class="modal-about-text">
+      <p>At Bingkai, we gather people around a table, somewhere new each season. Seats are limited and released ahead of each pop-up.</p>
+      <p>To be the first to know, follow @bingkai_world or write to <a href="mailto:hello@bingkai.world">hello@bingkai.world</a> to join our list.</p>
+    </div>
+    <div class="rule-heavy">==================================================</div>
+  </div>
+</div>
+
+<div id="intro">
+  <div id="door">
+    <img src="sliding.svg" alt="" draggable="false" />
+  </div>
+</div>
+
+<div id="cursor-tooltip"><span class="tooltip-text">WELCOME TO BINGKAI!</span></div>
+
+<audio id="gate-audio" src="gate.mp3" preload="auto"></audio>
+
+<script>
+(function () {
+  var pageWrapper = document.querySelector('.page-wrapper');
+  var backgroundLayer = document.querySelector('.background-layer');
+  var door = document.getElementById('door');
+  var intro = document.getElementById('intro');
+  var tooltip = document.getElementById('cursor-tooltip');
+  var tooltipText = tooltip.querySelector('.tooltip-text');
+  var modals = document.querySelectorAll('.modal');
+  var gateAudio = document.getElementById('gate-audio');
+  var messageChanged = false;
+  var messageTimer = null;
+  var isMouseOverDoor = false;
+  var gateIsOpen = false;
+
+  var AUDIO_LOOP_END = 3;
+
+  if (gateAudio) {
+    gateAudio.volume = 0.6;
+    
+    gateAudio.addEventListener('timeupdate', function () {
+      if (gateAudio.currentTime >= AUDIO_LOOP_END) {
+        gateAudio.currentTime = 0;
+      }
+    });
+  }
+
+  var logoIndex = 0;
+  var totalLogos = 3;
+
+  function rotateLogos() {
+    logoIndex = (logoIndex + 1) % totalLogos;
+    var logoStacks = document.querySelectorAll('.logo-stack');
+    logoStacks.forEach(function (stack) {
+      var logos = stack.querySelectorAll('.logo');
+      logos.forEach(function (logo, i) {
+        if (i === logoIndex) {
+          logo.classList.add('active');
+        } else {
+          logo.classList.remove('active');
+        }
+      });
+    });
+  }
+
+  setInterval(rotateLogos, 1000);
+
+  var backgrounds = ['bg1', 'bg2'];
+  var currentBgIndex = 0;
+
+  function changeBackground(direction) {
+    backgroundLayer.classList.add('fading');
+    
+    setTimeout(function () {
+      currentBgIndex = currentBgIndex + direction;
+      if (currentBgIndex < 0) currentBgIndex = backgrounds.length - 1;
+      if (currentBgIndex >= backgrounds.length) currentBgIndex = 0;
+      
+      backgrounds.forEach(function (bg) {
+        backgroundLayer.classList.remove(bg);
+      });
+      backgroundLayer.classList.add(backgrounds[currentBgIndex]);
+      
+      document.querySelectorAll('.modal-background').forEach(function (mbg) {
+        backgrounds.forEach(function (bg) {
+          mbg.classList.remove(bg);
+        });
+        mbg.classList.add(backgrounds[currentBgIndex]);
+      });
+      
+      backgroundLayer.classList.remove('fading');
+    }, 800);
+  }
+
+  function openModal(modalId) {
+    var modal = document.getElementById(modalId);
+    if (!modal) return;
+    
+    var modalBg = modal.querySelector('.modal-background');
+    backgrounds.forEach(function (bg) {
+      modalBg.classList.remove(bg);
+    });
+    modalBg.classList.add(backgrounds[currentBgIndex]);
+    modal.classList.add('visible');
+  }
+
+  function closeAllModals() {
+    modals.forEach(function (modal) {
+      modal.classList.remove('visible');
+    });
+  }
+
+  function updateBlur(translateX) {
+    if (translateX > 10) {
+      pageWrapper.classList.add('revealed');
+      backgroundLayer.classList.add('revealed');
+    } else {
+      pageWrapper.classList.remove('revealed');
+      backgroundLayer.classList.remove('revealed');
+    }
+  }
+
+  function updateGateState(translateX) {
+    var wasOpen = gateIsOpen;
+    gateIsOpen = translateX > 10;
+    
+    if (wasOpen && !gateIsOpen && isMouseOverDoor) {
+      showTooltip();
+    }
+    
+    if (!wasOpen && gateIsOpen) {
+      tooltip.classList.remove('visible');
+      clearMessageTimer();
+    }
+  }
+
+  function switchToInstruction() {
+    if (messageChanged) return;
+    messageChanged = true;
+    tooltipText.style.opacity = '0';
+    setTimeout(function () {
+      tooltipText.textContent = 'SLIDE RIGHT TO COME IN';
+      tooltipText.style.opacity = '1';
+    }, 400);
+  }
+
+  function showTooltip() {
+    if (gateIsOpen) return;
+    tooltip.classList.add('visible');
+    if (!messageChanged && messageTimer === null) {
+      messageTimer = setTimeout(switchToInstruction, 2000);
+    }
+  }
+
+  function clearMessageTimer() {
+    if (messageTimer !== null) {
+      clearTimeout(messageTimer);
+      messageTimer = null;
+    }
+  }
+
+  modals.forEach(function (modal) {
+    var closeBtn = modal.querySelector('.modal-close');
+    var overlay = modal.querySelector('.modal-overlay');
+    
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeAllModals);
+    }
+    if (overlay) {
+      overlay.addEventListener('click', closeAllModals);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeAllModals();
+    }
+  });
+
+  var leftArrow = document.querySelector('.arrow-left');
+  var rightArrow = document.querySelector('.arrow-right');
+
+  if (leftArrow) {
+    leftArrow.addEventListener('click', function (e) {
+      e.preventDefault();
+      changeBackground(-1);
+    });
+  }
+
+  if (rightArrow) {
+    rightArrow.addEventListener('click', function (e) {
+      e.preventDefault();
+      changeBackground(1);
+    });
+  }
+
+  if (door && tooltip) {
+    door.addEventListener('mouseenter', function () {
+      isMouseOverDoor = true;
+      if (!gateIsOpen) {
+        showTooltip();
+      }
+    });
+
+    door.addEventListener('mouseleave', function () {
+      isMouseOverDoor = false;
+      tooltip.classList.remove('visible');
+    });
+
+    door.addEventListener('mousemove', function (e) {
+      tooltip.style.left = e.clientX + 'px';
+      tooltip.style.top = e.clientY + 'px';
+    });
+  }
+
+  if (door && intro) {
+    var isDragging = false;
+    var startX = 0;
+    var currentTranslate = 0;
+    var SLIVER_WIDTH = 80;
+
+    function getMaxDrag() {
+      return window.innerWidth - SLIVER_WIDTH;
+    }
+
+    door.addEventListener('pointerdown', function (e) {
+      isDragging = true;
+      startX = e.clientX - currentTranslate;
+      door.classList.add('grabbing');
+      door.setPointerCapture(e.pointerId);
+      tooltip.classList.remove('visible');
+      clearMessageTimer();
+      
+      if (gateAudio) {
+        if (gateAudio.currentTime >= AUDIO_LOOP_END) {
+          gateAudio.currentTime = 0;
+        }
+        gateAudio.play().catch(function (err) {
+          console.log('Audio play blocked:', err);
+        });
+      }
+    });
+
+    door.addEventListener('pointermove', function (e) {
+      if (!isDragging) return;
+      var delta = e.clientX - startX;
+      currentTranslate = Math.max(0, Math.min(delta, getMaxDrag()));
+      door.style.transform = 'translateX(' + currentTranslate + 'px)';
+      updateBlur(currentTranslate);
+      updateGateState(currentTranslate);
+    });
+
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      door.classList.remove('grabbing');
+      
+      if (gateAudio) {
+        gateAudio.pause();
+      }
+    }
+
+    door.addEventListener('pointerup', endDrag);
+    door.addEventListener('pointercancel', endDrag);
+  }
+
+  var subItems = document.querySelectorAll('.sub-item');
+  subItems.forEach(function (item) {
+    var header = item.querySelector('.sub-item-header');
+    var toggle = item.querySelector('.sub-item-toggle');
+
+    header.addEventListener('click', function () {
+      var isOpen = item.classList.toggle('open');
+      toggle.textContent = isOpen ? '-' : '+';
+    });
+  });
+
+  var sections = document.querySelectorAll('.section');
+  sections.forEach(function (section) {
+    var header = section.querySelector('.section-header');
+    
+    header.addEventListener('click', function () {
+      section.classList.toggle('open');
+    });
+  });
+
+  var readMoreLinks = document.querySelectorAll('.read-more-link');
+  readMoreLinks.forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var modalId = link.getAttribute('data-modal');
+      if (modalId) {
+        openModal(modalId);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
